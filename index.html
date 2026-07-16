@@ -25,35 +25,8 @@
 
   <!-- ==================== LOGIN CONTAINER ==================== -->
   <div id="login-container" class="login-container">
-    <div class="login-aside">
-      <div class="login-aside-pattern"></div>
-      <div class="login-aside-brand">
-        <!-- Educational Center Logo in Login -->
-        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
-          <div class="logo-icon" style="width: 60px; height: 60px; font-size: 28px;">∑</div>
-          <div>
-            <h2 style="font-weight: 800; font-size: 22px; color: #fff;" data-i18n="teacherLogoText">أكاديمية مطاوع للرياضيات</h2>
-            <p style="font-size: 12px; color: var(--soft-gray-300);" data-i18n="appName">نظام إدارة مركز الرياضيات</p>
-          </div>
-        </div>
-
-        <h1 data-i18n="loginSubtitle">المنصة التعليمية للرياضيات - مستر محمد مطاوع</h1>
-        <p data-i18n="teacherIntroText">معلم رياضيات للمرحلتين الإعدادية والثانوية، أؤمن بتبسيط المفاهيم الرياضية المعقدة وبناء العقول لتجاوز تحديات التفكير المنطقي.</p>
-        
-        <!-- Teacher Profile Card in Login -->
-        <div class="teacher-profile-card" style="margin: 40px 0 0 0; background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2);">
-          <img src="./teacher_photo.jpg" alt="Mr. Mohamed Motawea" class="teacher-avatar" style="border-color: #fff; width: 64px; height: 64px;">
-          <div class="teacher-info">
-            <h4 style="color:#fff; font-size:15px;" data-i18n="teacherTitle">مستر محمد مطاوع</h4>
-            <p style="color:var(--soft-gray-300); font-size:12px;" data-i18n="teacherProfile">معلم الرياضيات</p>
-            <p style="color: #fff; font-size: 11px; margin-top: 4px;">📞 01021229847</p>
-          </div>
-        </div>
-      </div>
-    </div>
-    
     <div class="login-main">
-      <!-- Quick Toggles on Login Page (Requirement) -->
+      <!-- Quick Toggles on Login Page -->
       <div style="position: absolute; top: 24px; right: 24px; display: flex; gap: 10px; z-index: 10;">
         <button id="btn-login-lang-toggle" class="nav-action-btn" title="Toggle Language">
           <span style="font-weight: 700; font-size: 13px;">EN</span>
@@ -63,25 +36,19 @@
         </button>
       </div>
 
-      <div class="login-card fade-in">
+      <!-- Secure Login Card -->
+      <div class="login-card fade-in" id="login-card">
         <div class="login-header">
           <!-- Logo in Login Card -->
-          <div class="logo-icon" style="margin: 0 auto 16px auto; width: 50px; height: 50px; font-size: 22px;">∑</div>
+          <div class="logo-icon" style="margin: 0 auto 16px auto; width: 60px; height: 60px; font-size: 28px;">∑</div>
           <h2 data-i18n="loginTitle">بوابة تسجيل دخول النظام</h2>
           <p data-i18n="loginSubtitle">المنصة التعليمية للرياضيات - مستر محمد مطاوع</p>
         </div>
         
-        <!-- Role Selection -->
-        <div class="role-selector">
-          <button type="button" class="role-btn active" data-role="admin" data-i18n="loginRoleAdmin">مدير النظام</button>
-          <button type="button" class="role-btn" data-role="teacher" data-i18n="loginRoleTeacher">المعلم</button>
-          <button type="button" class="role-btn" data-role="parent" data-i18n="loginRoleParent">ولي الأمر</button>
-        </div>
-
         <form id="login-form">
           <div class="form-group">
             <label for="login-username" data-i18n="loginUsername">اسم المستخدم / رقم الهوية</label>
-            <input type="text" id="login-username" class="form-input" required placeholder="admin">
+            <input type="text" id="login-username" class="form-input" required placeholder="اسم المستخدم / Username">
           </div>
           <div class="form-group">
             <label for="login-password" data-i18n="loginPassword">كلمة المرور</label>
@@ -105,10 +72,66 @@
           </div>
         </form>
 
-        <div style="margin-top: 16px; font-size: 11px; text-align: center; color: var(--text-muted);">
-          <span>💡 تلميح: اسم مستخدم المدير: <code>admin</code> | المعلم: <code>teacher1</code> | ولي الأمر: <code>parent1</code> (الرمز السري: <code>123</code>)</span>
+        <div style="margin-top: 24px; border-top: 1px solid var(--border-main); padding-top: 16px; text-align: center;">
+          <a href="#" id="link-goto-register" style="color: var(--primary); font-weight: 700; text-decoration: none; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px;">
+            <i data-lucide="key-round" style="width: 16px; height: 16px;"></i> تسجيل حساب جديد لولي الأمر / Parent Sign Up
+          </a>
         </div>
       </div>
+
+      <!-- Parent Registration Card (Hidden initially) -->
+      <div class="login-card fade-in" id="register-card" style="display: none; max-width: 550px;">
+        <div class="login-header">
+          <div class="logo-icon" style="margin: 0 auto 16px auto; width: 60px; height: 60px; font-size: 28px;">∑</div>
+          <h2>تسجيل حساب ولي أمر جديد</h2>
+          <p>أكاديمية مطاوع للرياضيات - نظام التسجيل الذاتي</p>
+        </div>
+
+        <form id="parent-registration-form">
+          <div class="form-group">
+            <label for="reg-parent-name">اسم ولي الأمر بالكامل</label>
+            <input type="text" id="reg-parent-name" class="form-input" required placeholder="مثال: محمود علي عبد الرحمن">
+          </div>
+          
+          <div class="form-group">
+            <label for="reg-parent-phone">رقم هاتف ولي الأمر (الذي سيتلقى بيانات الدخول على الواتساب)</label>
+            <input type="text" id="reg-parent-phone" class="form-input" required placeholder="01XXXXXXXXX">
+          </div>
+
+          <div style="margin: 16px 0; border-top: 1px dashed var(--border-main); padding-top: 16px;">
+            <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 12px; color: var(--primary);">أبنائي الطلاب المراد متابعتهم:</h4>
+            
+            <div id="registration-students-container">
+              <!-- Student rows dynamic addition -->
+              <div class="student-confirmation-row" style="display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-end;">
+                <div style="flex: 1;">
+                  <label style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px; display: block;">كود الطالب</label>
+                  <input type="text" class="form-input reg-student-id" required placeholder="ST202601" style="padding: 8px 10px; font-size: 12.5px;">
+                </div>
+                <div style="flex: 1.2;">
+                  <label style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px; display: block;">رقم موبايل الطالب المسجل</label>
+                  <input type="text" class="form-input reg-student-phone" required placeholder="01XXXXXXXXX" style="padding: 8px 10px; font-size: 12.5px;">
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-secondary" id="btn-reg-add-student" style="padding: 6px 12px; font-size: 11px; margin-top: 6px; display: inline-flex; align-items: center; gap: 4px;">
+              <i data-lucide="plus" style="width: 14px; height: 14px;"></i> إضافة ابن آخر
+            </button>
+          </div>
+
+          <div style="display: flex; gap: 12px; margin-top: 24px;">
+            <button type="button" class="btn btn-secondary" id="link-goto-login" style="flex: 1; justify-content: center;">
+              <span>رجوع للدخول</span>
+            </button>
+            <button type="submit" class="btn btn-primary" style="flex: 1.5; justify-content: center;">
+              <i data-lucide="user-check"></i>
+              <span>تقديم الطلب والتفعيل</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
     </div>
   </div>
 
@@ -411,24 +434,136 @@
         <section id="view-students" class="view-panel fade-in" style="display: none;">
           <div class="page-header">
             <div class="page-title">
-              <h1 data-i18n="studentDb">قاعدة بيانات الطلاب</h1>
-              <p data-i18n="navStudents">إدارة الطلاب</p>
+              <h1 id="students-view-title">إدارة وتسجيل الطلاب</h1>
+              <p>تسجيل الطلاب الجدد وعرض الحسابات والملفات الأكاديمية حسب الصف</p>
             </div>
-            <button class="btn btn-primary" id="btn-add-student">
-              <i data-lucide="user-plus"></i>
-              <span data-i18n="addStudent">إضافة طالب جديد</span>
-            </button>
           </div>
 
-          <!-- Students Table and Filters -->
-          <div class="card-table">
+          <!-- Academic Levels Buttons Row -->
+          <div class="levels-buttons-container" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; padding: 12px; background: var(--bg-card); border-radius: var(--border-radius-lg); border: 1px solid var(--border-main);">
+            <button class="btn btn-primary level-btn-tab active" data-level="register" style="padding: 8px 16px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;">
+              <i data-lucide="user-plus" style="width:16px; height:16px;"></i> تسجيل طالب جديد
+            </button>
+            <button class="btn btn-secondary level-btn-tab" data-level="KG1">KG1</button>
+            <button class="btn btn-secondary level-btn-tab" data-level="KG2">KG2</button>
+            <button class="btn btn-secondary level-btn-tab" data-level="Grade 1">Grade 1</button>
+            <button class="btn btn-secondary level-btn-tab" data-level="Grade 2">Grade 2</button>
+            <button class="btn btn-secondary level-btn-tab" data-level="Grade 3">Grade 3</button>
+            <button class="btn btn-secondary level-btn-tab" data-level="Grade 4">Grade 4</button>
+            <button class="btn btn-secondary level-btn-tab" data-level="Grade 5">Grade 5</button>
+            <button class="btn btn-secondary level-btn-tab" data-level="Grade 6">Grade 6</button>
+            <button class="btn btn-secondary level-btn-tab" data-level="الأول إعدادي">الأول إعدادي</button>
+            <button class="btn btn-secondary level-btn-tab" data-level="الثاني إعدادي">الثاني إعدادي</button>
+            <button class="btn btn-secondary level-btn-tab" data-level="الثالث إعدادي">الثالث إعدادي</button>
+            <button class="btn btn-secondary level-btn-tab" data-level="الأول الثانوي">الأول الثانوي</button>
+            <button class="btn btn-secondary level-btn-tab" data-level="الثاني الثانوي">الثاني الثانوي</button>
+            <button class="btn btn-secondary level-btn-tab" data-level="الثالث الثانوي">الثالث الثانوي</button>
+          </div>
+
+          <!-- Section 1: Embedded Registration Form (Visible by default) -->
+          <div id="student-registration-form-card" class="chart-card" style="margin-bottom: 32px; width: 100%;">
+            <h3 id="student-form-heading" style="font-size: 16px; font-weight: 700; margin-bottom: 16px; border-bottom: 1px solid var(--border-main); padding-bottom: 12px;">تسجيل ملف طالب جديد</h3>
+            <form id="embedded-student-form">
+              <input type="hidden" id="est-form-action" value="add">
+              <input type="hidden" id="est-form-id">
+              
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="est-name">الاسم بالكامل</label>
+                  <input type="text" id="est-name" class="form-input" required placeholder="أحمد محمود...">
+                </div>
+                <div class="form-group">
+                  <label for="est-avatar">رابط الصورة الشخصية (اختياري)</label>
+                  <input type="url" id="est-avatar" class="form-input" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                  <label for="est-dob">تاريخ الميلاد</label>
+                  <input type="date" id="est-dob" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label for="est-gender">الجنس</label>
+                  <select id="est-gender" class="select-input" style="width:100%;" required>
+                    <option value="male">ذكر</option>
+                    <option value="female">أنثى</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="est-school">اسم المدرسة</label>
+                  <input type="text" id="est-school" class="form-input" required placeholder="مدرسة ...">
+                </div>
+                <div class="form-group">
+                  <label for="est-level">المستوى الأكاديمي</label>
+                  <select id="est-level" class="select-input" style="width:100%;" required>
+                    <!-- Populated dynamically -->
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="est-group">المجموعة</label>
+                  <select id="est-group" class="select-input" style="width:100%;" required>
+                    <!-- Populated dynamically -->
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="est-sessions">عدد الحصص شهرياً</label>
+                  <input type="number" id="est-sessions" class="form-input" value="8" required min="1">
+                </div>
+                <div class="form-group">
+                  <label for="est-subtype">نوع الاشتراك</label>
+                  <select id="est-subtype" class="select-input" style="width:100%;" required>
+                    <option value="monthly">شهري</option>
+                    <option value="per-session">بالحصة</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="est-fee">قيمة الرسوم (ج.م)</label>
+                  <input type="number" id="est-fee" class="form-input" required placeholder="300" min="0">
+                </div>
+                <div class="form-group">
+                  <label for="est-barcode">رقم الباركود</label>
+                  <input type="text" id="est-barcode" class="form-input" required placeholder="9780201...">
+                </div>
+                <div class="form-group">
+                  <label for="est-phone">هاتف الطالب</label>
+                  <input type="text" id="est-phone" class="form-input" placeholder="010XXXXXXXX">
+                </div>
+                <div class="form-group">
+                  <label for="est-father-phone">هاتف الأب</label>
+                  <input type="text" id="est-father-phone" class="form-input" placeholder="011XXXXXXXX">
+                </div>
+                <div class="form-group">
+                  <label for="est-mother-phone">هاتف الأم</label>
+                  <input type="text" id="est-mother-phone" class="form-input" placeholder="012XXXXXXXX">
+                </div>
+                <div class="form-group">
+                  <label for="est-address">العنوان بالتفصيل</label>
+                  <input type="text" id="est-address" class="form-input" placeholder="المحافظة، المدينة، الشارع">
+                </div>
+                <div class="form-group form-group-full">
+                  <label for="est-awards">الجوائز (مفصولة بفاصلة)</label>
+                  <input type="text" id="est-awards" class="form-input" placeholder="كأس العبقري, درع تميز">
+                </div>
+                <div class="form-group form-group-full">
+                  <label for="est-achievements">الإنجازات (مفصولة بفاصلة)</label>
+                  <input type="text" id="est-achievements" class="form-input" placeholder="الأول في امتحان مارس">
+                </div>
+                <div class="form-group form-group-full">
+                  <label for="est-notes">ملاحظات إضافية</label>
+                  <textarea id="est-notes" class="form-input" rows="2" placeholder="ملاحظات المدرس..."></textarea>
+                </div>
+              </div>
+              <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 16px;">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-est" style="display: none;">إلغاء التعديل</button>
+                <button type="submit" class="btn btn-primary">حفظ البيانات</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Section 2: Students List Table (Hidden initially, shown when level button active) -->
+          <div id="students-list-view-card" class="card-table" style="display: none;">
             <div class="card-table-header">
               <div class="table-controls">
-                <select id="filter-student-level" class="select-input">
-                  <option value="" data-i18n="filterLevel">تصفية بالمرحلة</option>
-                </select>
                 <select id="filter-student-group" class="select-input">
-                  <option value="" data-i18n="filterGroup">تصفية بالمجموعة</option>
+                  <option value="">تصفية بالمجموعة</option>
                 </select>
               </div>
               <button class="btn btn-secondary" id="btn-export-students">
@@ -500,12 +635,36 @@
           <div class="page-header">
             <div class="page-title">
               <h1 data-i18n="navParentsMgmt">إدارة حسابات أولياء الأمور</h1>
-              <p>توليد حسابات أولياء الأمور وربطها بالطلاب</p>
+              <p>توليد حسابات أولياء الأمور وربطها بالطلاب، ومراجعة طلبات التسجيل المعلقة</p>
             </div>
             <button class="btn btn-primary" id="btn-add-parent-mgmt">
               <i data-lucide="user-plus"></i>
               <span data-i18n="addParent">تسجيل ولي أمر جديد</span>
             </button>
+          </div>
+
+          <!-- Pending Parent Registration Requests -->
+          <div class="card-table" id="pending-parents-card" style="margin-bottom: 24px; display: none;">
+            <div class="card-table-header" style="background: linear-gradient(135deg, var(--warning-light), var(--bg-card));">
+              <h3 style="font-size: 15px; font-weight: 700; color: var(--warning); display: inline-flex; align-items: center; gap: 8px;">
+                <i data-lucide="clock" style="width: 18px; height: 18px;"></i> طلبات تسجيل أولياء الأمور المعلقة / Pending Registrations
+              </h3>
+            </div>
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>اسم ولي الأمر</th>
+                    <th>رقم الموبايل</th>
+                    <th>الأبناء والتحقق</th>
+                    <th>الإجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="pending-parents-table-body">
+                  <!-- Dynamically populated in JS -->
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <div class="card-table">
@@ -516,7 +675,7 @@
                     <th data-i18n="fullName">الاسم</th>
                     <th data-i18n="parentUsername">اسم المستخدم</th>
                     <th data-i18n="password">كلمة المرور</th>
-                    <th data-i18n="linkedStudent">الطالب المرتبط</th>
+                    <th data-i18n="linkedStudent">الطلاب المرتبطون</th>
                     <th data-i18n="studentPhone">الهاتف</th>
                     <th data-i18n="status">الحالة</th>
                     <th data-i18n="actions">الإجراءات</th>
@@ -1354,12 +1513,6 @@
               <input type="text" id="p-password" class="form-input" required placeholder="123456">
             </div>
             <div class="form-group">
-              <label for="p-student" data-i18n="linkedStudent">الطالب المرتبط للمتابعة</label>
-              <select id="p-student" class="select-input" style="width:100%;" required>
-                <!-- JS populated with students list -->
-              </select>
-            </div>
-            <div class="form-group">
               <label for="p-phone" data-i18n="studentPhone">رقم هاتف ولي الأمر</label>
               <input type="text" id="p-phone" class="form-input" required placeholder="011XXXXXXXX">
             </div>
@@ -1373,6 +1526,12 @@
                 <option value="true" data-i18n="active">نشط / Active</option>
                 <option value="false" data-i18n="inactive">غير نشط / Inactive</option>
               </select>
+            </div>
+            <div class="form-group form-group-full">
+              <label data-i18n="linkedStudent" style="font-weight: 700; margin-bottom: 8px;">الطلاب المرتبطون للمتابعة (حدد طالب أو أكثر):</label>
+              <div id="p-students-checkboxes" style="max-height: 150px; overflow-y: auto; border: 1px solid var(--border-main); padding: 12px; border-radius: var(--border-radius-md); background: var(--bg-input); display: flex; flex-direction: column; gap: 8px;">
+                <!-- JS populated with students list -->
+              </div>
             </div>
           </div>
         </div>
@@ -1407,25 +1566,6 @@
               <input type="text" id="grp-name-en" class="form-input" required placeholder="3rd Prep - Math A">
             </div>
             <div class="form-group">
-              <label for="grp-level" data-i18n="academicLevel">المستوى الأكاديمي</label>
-              <select id="grp-level" class="select-input" style="width:100%;" required>
-                <option value="KG1">KG1</option>
-                <option value="KG2">KG2</option>
-                <option value="Grade 1">Grade 1</option>
-                <option value="Grade 2">Grade 2</option>
-                <option value="Grade 3">Grade 3</option>
-                <option value="Grade 4">Grade 4</option>
-                <option value="Grade 5">Grade 5</option>
-                <option value="Grade 6">Grade 6</option>
-                <option value="الأول إعدادي">الأول إعدادي</option>
-                <option value="الثاني إعدادي">الثاني إعدادي</option>
-                <option value="الثالث إعدادي">الثالث إعدادي</option>
-                <option value="الأول الثانوي">الأول الثانوي</option>
-                <option value="الثاني الثانوي">الثاني الثانوي</option>
-                <option value="الثالث الثانوي">الثالث الثانوي</option>
-              </select>
-            </div>
-            <div class="form-group">
               <label for="grp-subject" data-i18n="subject">المادة الدراسية</label>
               <input type="text" id="grp-subject" class="form-input" required placeholder="Mathematics">
             </div>
@@ -1450,6 +1590,12 @@
             <div class="form-group">
               <label for="grp-sessions" data-i18n="monthlySessions">عدد الحصص شهرياً</label>
               <input type="number" id="grp-sessions" class="form-input" value="8" required min="1">
+            </div>
+            <div class="form-group form-group-full">
+              <label style="font-weight: 700; margin-bottom: 8px;">المستويات الأكاديمية التابعة (يمكن تحديد أكثر من مستوى):</label>
+              <div id="grp-levels-checkboxes" style="max-height: 150px; overflow-y: auto; border: 1px solid var(--border-main); padding: 12px; border-radius: var(--border-radius-md); background: var(--bg-input); display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <!-- JS populated -->
+              </div>
             </div>
           </div>
         </div>

@@ -38,7 +38,7 @@ const INITIAL_DB = {
       subjectAr: 'الرياضيات',
       phone: '01021229847',
       email: 'motawea.math@gmail.com',
-      avatar: './teacher_photo.jpg', // Local uploaded photo
+      avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150', // Professional Unsplash photo
       introEn: 'Mathematics teacher with 10+ years of experience helping students excel in mathematical concepts and analytical thinking.',
       introAr: 'معلم رياضيات ذو خبرة تفوق 10 سنوات، متخصص في مساعدة الطلاب على التميز في المفاهيم الرياضية والتفكير التحليلي.',
       active: true,
@@ -69,7 +69,7 @@ const INITIAL_DB = {
       name: 'محمود علي عبد الرحمن',
       phone: '01123456789',
       email: 'mahmoud.parent@gmail.com',
-      studentId: 'ST202601', // Linked to Ahmad Mahmoud Ali
+      studentIds: ['ST202601'], // Linked to Ahmad Mahmoud Ali
       active: true
     },
     {
@@ -79,26 +79,26 @@ const INITIAL_DB = {
       name: 'محمد يوسف الصاوي',
       phone: '01011223344',
       email: 'youssef.parent@gmail.com',
-      studentId: 'ST202602', // Linked to Sara Mohamed yosef
+      studentIds: ['ST202602'], // Linked to Sara Mohamed yosef
       active: true
     }
   ],
   groups: [
     // Primary Levels
-    { id: 'G-KG1', nameEn: 'KG1 - Alpha', nameAr: 'تمهيدي 1 - ألفا', level: 'KG1', subject: 'Math', teacherId: 'T102', maxStudents: 20, timeSlot: 'Sun, Tue - 03:00 PM', fee: 150, sessionCount: 8 },
-    { id: 'G-G1', nameEn: 'Grade 1 - Beta', nameAr: 'الصف الأول - بيتا', level: 'Grade 1', subject: 'Math', teacherId: 'T102', maxStudents: 25, timeSlot: 'Sun, Tue - 04:30 PM', fee: 200, sessionCount: 8 },
-    { id: 'G-G4', nameEn: 'Grade 4 - Gamma', nameAr: 'الصف الرابع - جاما', level: 'Grade 4', subject: 'Math', teacherId: 'T102', maxStudents: 30, timeSlot: 'Mon, Thu - 03:00 PM', fee: 250, sessionCount: 8 },
-    { id: 'G-G6', nameEn: 'Grade 6 - Delta', nameAr: 'الصف السادس - دلتا', level: 'Grade 6', subject: 'Math', teacherId: 'T102', maxStudents: 30, timeSlot: 'Mon, Thu - 04:30 PM', fee: 280, sessionCount: 8 },
+    { id: 'G-KG1', nameEn: 'KG1 - Alpha', nameAr: 'تمهيدي 1 - ألفا', level: ['KG1'], subject: 'Math', teacherId: 'T102', maxStudents: 20, timeSlot: 'Sun, Tue - 03:00 PM', fee: 150, sessionCount: 8 },
+    { id: 'G-G1', nameEn: 'Grade 1 - Beta', nameAr: 'الصف الأول - بيتا', level: ['Grade 1'], subject: 'Math', teacherId: 'T102', maxStudents: 25, timeSlot: 'Sun, Tue - 04:30 PM', fee: 200, sessionCount: 8 },
+    { id: 'G-G4', nameEn: 'Grade 4 - Gamma', nameAr: 'الصف الرابع - جاما', level: ['Grade 4'], subject: 'Math', teacherId: 'T102', maxStudents: 30, timeSlot: 'Mon, Thu - 03:00 PM', fee: 250, sessionCount: 8 },
+    { id: 'G-G6', nameEn: 'Grade 6 - Delta', nameAr: 'الصف السادس - دلتا', level: ['Grade 6'], subject: 'Math', teacherId: 'T102', maxStudents: 30, timeSlot: 'Mon, Thu - 04:30 PM', fee: 280, sessionCount: 8 },
     
     // Prep Levels (Arabic Names strictly as requested)
-    { id: 'G-P1', nameEn: '1st Prep - Math', nameAr: 'الأول إعدادي - رياضيات', level: 'الأول إعدادي', subject: 'Mathematics', teacherId: 'T101', maxStudents: 40, timeSlot: 'Sat, Wed - 04:00 PM', fee: 300, sessionCount: 8 },
-    { id: 'G-P2', nameEn: '2nd Prep - Math', nameAr: 'الثاني إعدادي - رياضيات', level: 'الثاني إعدادي', subject: 'Mathematics', teacherId: 'T101', maxStudents: 40, timeSlot: 'Sat, Wed - 06:00 PM', fee: 320, sessionCount: 8 },
-    { id: 'G-P3', nameEn: '3rd Prep - Math', nameAr: 'الثالث إعدادي - رياضيات', level: 'الثالث إعدادي', subject: 'Mathematics', teacherId: 'T101', maxStudents: 50, timeSlot: 'Sun, Tue - 06:00 PM', fee: 350, sessionCount: 8 },
+    { id: 'G-P1', nameEn: '1st Prep - Math', nameAr: 'الأول إعدادي - رياضيات', level: ['الأول إعدادي'], subject: 'Mathematics', teacherId: 'T101', maxStudents: 40, timeSlot: 'Sat, Wed - 04:00 PM', fee: 300, sessionCount: 8 },
+    { id: 'G-P2', nameEn: '2nd Prep - Math', nameAr: 'الثاني إعدادي - رياضيات', level: ['الثاني إعدادي'], subject: 'Mathematics', teacherId: 'T101', maxStudents: 40, timeSlot: 'Sat, Wed - 06:00 PM', fee: 320, sessionCount: 8 },
+    { id: 'G-P3', nameEn: '3rd Prep - Math', nameAr: 'الثالث إعدادي - رياضيات', level: ['الثالث إعدادي'], subject: 'Mathematics', teacherId: 'T101', maxStudents: 50, timeSlot: 'Sun, Tue - 06:00 PM', fee: 350, sessionCount: 8 },
     
     // Sec Levels (Arabic Names strictly as requested)
-    { id: 'G-S1', nameEn: '1st Sec - Algebra', nameAr: 'الأول الثانوي - جبر', level: 'الأول الثانوي', subject: 'Mathematics', teacherId: 'T101', maxStudents: 60, timeSlot: 'Sat - 08:00 PM', fee: 400, sessionCount: 4 },
-    { id: 'G-S2', nameEn: '2nd Sec - Calculus', nameAr: 'الثاني الثانوي - تفاضل', level: 'الثاني الثانوي', subject: 'Mathematics', teacherId: 'T101', maxStudents: 60, timeSlot: 'Mon - 07:00 PM', fee: 450, sessionCount: 4 },
-    { id: 'G-S3', nameEn: '3rd Sec - Applied Math', nameAr: 'الثالث الثانوي - رياضيات تطبيقية', level: 'الثالث الثانوي', subject: 'Mathematics', teacherId: 'T101', maxStudents: 80, timeSlot: 'Tue, Fri - 08:00 PM', fee: 600, sessionCount: 8 }
+    { id: 'G-S1', nameEn: '1st Sec - Algebra', nameAr: 'الأول الثانوي - جبر', level: ['الأول الثانوي'], subject: 'Mathematics', teacherId: 'T101', maxStudents: 60, timeSlot: 'Sat - 08:00 PM', fee: 400, sessionCount: 4 },
+    { id: 'G-S2', nameEn: '2nd Sec - Calculus', nameAr: 'الثاني الثانوي - تفاضل', level: ['الثاني الثانوي'], subject: 'Mathematics', teacherId: 'T101', maxStudents: 60, timeSlot: 'Mon - 07:00 PM', fee: 450, sessionCount: 4 },
+    { id: 'G-S3', nameEn: '3rd Sec - Applied Math', nameAr: 'الثالث الثانوي - رياضيات تطبيقية', level: ['الثالث الثانوي'], subject: 'Mathematics', teacherId: 'T101', maxStudents: 80, timeSlot: 'Tue, Fri - 08:00 PM', fee: 600, sessionCount: 8 }
   ],
   students: [
     {
@@ -294,6 +294,20 @@ class ERPDatabase {
       }
       if (!parsed.parents) {
         parsed.parents = JSON.parse(JSON.stringify(INITIAL_DB.parents));
+      } else {
+        // Migrate parent studentIds array
+        parsed.parents.forEach(p => {
+          if (!p.studentIds) {
+            p.studentIds = p.studentId ? [p.studentId] : [];
+          }
+        });
+      }
+      if (parsed.groups) {
+        parsed.groups.forEach(g => {
+          if (!Array.isArray(g.level)) {
+            g.level = g.level ? [g.level] : [];
+          }
+        });
       }
       if (parsed.teachers && parsed.teachers[0]) {
         parsed.teachers[0].avatar = './teacher_photo.jpg';
