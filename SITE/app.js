@@ -69,78 +69,144 @@ class ERPApp {
   // Pre-populate Levels and Subjects in Select controls strictly matching prompt specs
   initSelectOptions() {
     const levels = [
-      // Primary English levels
       'KG1', 'KG2', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6',
-      // Prep & Secondary Arabic levels
       'الأول إعدادي', 'الثاني إعدادي', 'الثالث إعدادي', 'الأول الثانوي', 'الثاني الثانوي', 'الثالث الثانوي'
     ];
 
-    const stLevelSelect = document.getElementById('st-level');
-    const filterLevelSelect = document.getElementById('filter-student-level');
+    const estLevelSelect = document.getElementById('est-level');
     const filterGradeLevelSelect = document.getElementById('filter-grade-level');
     
-    stLevelSelect.innerHTML = '';
-    filterLevelSelect.innerHTML = `<option value="">${this.i18n.translate('filterLevel')}</option>`;
-    filterGradeLevelSelect.innerHTML = '<option value="">كل المراحل / All Levels</option>';
+    if (estLevelSelect) estLevelSelect.innerHTML = '';
+    if (filterGradeLevelSelect) filterGradeLevelSelect.innerHTML = '<option value="">كل المراحل / All Levels</option>';
 
     levels.forEach(lvl => {
-      stLevelSelect.innerHTML += `<option value="${lvl}">${lvl}</option>`;
-      filterLevelSelect.innerHTML += `<option value="${lvl}">${lvl}</option>`;
-      filterGradeLevelSelect.innerHTML += `<option value="${lvl}">${lvl}</option>`;
+      if (estLevelSelect) estLevelSelect.innerHTML += `<option value="${lvl}">${lvl}</option>`;
+      if (filterGradeLevelSelect) filterGradeLevelSelect.innerHTML += `<option value="${lvl}">${lvl}</option>`;
     });
 
-    // Handle student level selection changes to filter groups
-    stLevelSelect.addEventListener('change', () => this.populateStudentGroupOptions(stLevelSelect.value));
-    this.populateStudentGroupOptions(levels[0]);
+    if (estLevelSelect) {
+      estLevelSelect.addEventListener('change', () => this.populateStudentGroupOptions(estLevelSelect.value));
+      this.populateStudentGroupOptions(levels[0]);
+    }
   }
 
   populateStudentGroupOptions(level) {
-    const stGroupSelect = document.getElementById('st-group');
-    stGroupSelect.innerHTML = '';
+    const estGroupSelect = document.getElementById('est-group');
+    if (!estGroupSelect) return;
+    estGroupSelect.innerHTML = '';
     
-    const filteredGroups = this.db.data.groups.filter(g => g.level === level);
+    const filteredGroups = this.db.data.groups.filter(g => {
+      const groupLevels = Array.isArray(g.level) ? g.level : [g.level];
+      return groupLevels.includes(level);
+    });
+    
     if (filteredGroups.length === 0) {
-      stGroupSelect.innerHTML = `<option value="">لا يوجد مجموعات لهذا الصف / No groups</option>`;
+      estGroupSelect.innerHTML = `<option value="">لا يوجد مجموعات لهذا الصف / No groups</option>`;
       return;
     }
     
     filteredGroups.forEach(g => {
       const name = this.i18n.currentLang === 'ar' ? g.nameAr : g.nameEn;
-      stGroupSelect.innerHTML += `<option value="${g.id}">${name}</option>`;
+      estGroupSelect.innerHTML += `<option value="${g.id}">${name}</option>`;
     });
   }
 
   bindEvents() {
-    // Role selection inside Login panel
-    const roleBtns = document.querySelectorAll('.role-btn');
-    roleBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        roleBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        
-        // Dynamic placeholder/tips helper depending on role choice
-        const usernameInput = document.getElementById('login-username');
-        if (btn.getAttribute('data-role') === 'parent') {
-          usernameInput.value = 'parent1'; // Default mock student ID for parent access
-          usernameInput.placeholder = 'parent1';
-        } else if (btn.getAttribute('data-role') === 'teacher') {
-          usernameInput.value = 'teacher1';
-          usernameInput.placeholder = 'teacher1';
-        } else {
-          usernameInput.value = 'admin';
-          usernameInput.placeholder = 'admin';
-        }
+    // Parent self-registration toggle views
+    const linkGotoRegister = document.getElementById('link-goto-register');
+    const linkGotoLogin = document.getElementById('link-goto-login');
+    const loginCard = document.getElementById('login-card');
+    const registerCard = document.getElementById('register-card');
+
+    if (linkGotoRegister) {
+      linkGotoRegister.addEventListener('click', (e) => {
+        e.preventDefault();
+        loginCard.style.display = 'none';
+        registerCard.style.display = 'block';
       });
-    });
+    }
+
+    if (linkGotoLogin) {
+      linkGotoLogin.addEventListener('click', (e) => {
+        e.preventDefault();
+        registerCard.style.display = 'none';
+        loginCard.style.display = 'block';
+      });
+    }
+
+    // Parent self-registration dynamic student rows
+    const btnRegAddStudent = document.getElementById('btn-reg-add-student');
+    const regStudentsContainer = document.getElementById('registration-students-container');
+    if (btnRegAddStudent) {
+      btnRegAddStudent.addEventListener('click', () => {
+        const newRow = document.createElement('div');
+        newRow.className = 'student-confirmation-row';
+        newRow.style = 'display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-end;';
+        newRow.innerHTML = `
+          <div style="flex: 1;">
+            <label style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px; display: block;">كود الطالب</label>
+            <input type="text" class="form-input reg-student-id" required placeholder="ST202601" style="padding: 8px 10px; font-size: 12.5px;">
+          </div>
+          <div style="flex: 1.2;">
+            <label style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px; display: block;">رقم موبايل الطالب المسجل</label>
+            <input type="text" class="form-input reg-student-phone" required placeholder="01XXXXXXXXX" style="padding: 8px 10px; font-size: 12.5px;">
+          </div>
+          <button type="button" class="btn btn-danger" style="padding: 8px; margin-bottom: 0; border-radius: var(--border-radius-md); width: 36px; height: 38px; justify-content: center; display: inline-flex; align-items: center;" onclick="this.parentElement.remove()">✕</button>
+        `;
+        regStudentsContainer.appendChild(newRow);
+      });
+    }
+
+    // Parent registration form submit
+    const parentRegForm = document.getElementById('parent-registration-form');
+    if (parentRegForm) {
+      parentRegForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        this.submitParentRegistrationRequest();
+      });
+    }
 
     // Login Form Submit
     document.getElementById('login-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const role = document.querySelector('.role-btn.active').getAttribute('data-role');
       const username = document.getElementById('login-username').value.trim();
       const password = document.getElementById('login-password').value;
 
-      this.handleLogin(role, username, password);
+      this.handleLogin(null, username, password);
+    });
+
+    // Student levels buttons tabs toggler
+    const levelTabs = document.querySelectorAll('.level-btn-tab');
+    levelTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        levelTabs.forEach(b => {
+          b.classList.remove('btn-primary', 'active');
+          b.classList.add('btn-secondary');
+        });
+        btn.classList.remove('btn-secondary');
+        btn.classList.add('btn-primary', 'active');
+        
+        const level = btn.getAttribute('data-level');
+        if (level === 'register') {
+          document.getElementById('student-registration-form-card').style.display = 'block';
+          document.getElementById('students-list-view-card').style.display = 'none';
+          this.resetEmbeddedStudentForm();
+        } else {
+          document.getElementById('student-registration-form-card').style.display = 'none';
+          document.getElementById('students-list-view-card').style.display = 'block';
+          this.renderStudentsListForLevel(level);
+        }
+      });
+    });
+
+    // Embedded student form save and cancel
+    document.getElementById('embedded-student-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.saveEmbeddedStudentForm();
+    });
+
+    document.getElementById('btn-cancel-est').addEventListener('click', () => {
+      this.resetEmbeddedStudentForm();
     });
 
     // Sidebar navigation clicks
@@ -185,21 +251,9 @@ class ERPApp {
     });
 
     // Student Manager filter changes and search triggers
-    document.getElementById('filter-student-level').addEventListener('change', () => this.renderStudentsList());
     document.getElementById('filter-student-group').addEventListener('change', () => this.renderStudentsList());
     document.getElementById('global-search').addEventListener('input', () => this.handleGlobalSearch());
     
-    // Add Student modal opener
-    document.getElementById('btn-add-student').addEventListener('click', () => {
-      this.openStudentModal();
-    });
-
-    // Student Form submission (Add/Edit)
-    document.getElementById('student-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      this.saveStudentForm();
-    });
-
     // Print Student Profile Trigger
     document.getElementById('btn-print-trigger').addEventListener('click', () => {
       window.print();
@@ -270,6 +324,10 @@ class ERPApp {
 
     // Parent portal Select child selection
     document.getElementById('parent-student-select').addEventListener('change', (e) => {
+      const student = this.db.data.students.find(s => s.id === e.target.value);
+      if (student) {
+        document.getElementById('parent-portal-greeting').innerHTML = `${this.i18n.translate('parentWelcome')} <strong style="color:var(--primary);">${student.name}</strong>`;
+      }
       this.renderParentStudentPanel(e.target.value);
     });
 
@@ -380,26 +438,29 @@ class ERPApp {
     let phone = student.fatherPhone || student.motherPhone || student.studentPhone;
     if (!phone) return;
 
+    const groupObj = this.db.data.groups.find(g => g.id === student.groupId);
+    const groupName = groupObj ? (this.i18n.currentLang === 'ar' ? groupObj.nameAr : groupObj.nameEn) : 'Unassigned';
+
     let text = '';
     const dateStr = new Date().toLocaleDateString();
     const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
     if (type === 'attendance') {
       text = this.i18n.currentLang === 'ar'
-        ? `عزيزي ولي أمر الطالب، تم تسجيل حضور ${student.name} لحصة الرياضيات اليوم بنجاح في تمام الساعة ${timeStr}.`
-        : `Dear Parent, your child ${student.name} attended today's Mathematics session successfully. Time: ${timeStr}.`;
+        ? `السلام عليكم ورحمة الله وبركاته، نود إعلامكم بأن ابننا الطالب/ ${student.name} قد حضر اليوم حصة (${groupName}) بنجاح في تمام الساعة ${timeStr}. نتمنى له دوام التوفيق والتميز.\nأكاديمية مستر محمد مطاوع للرياضيات 🌹`
+        : `Dear Parent, we would like to inform you that student ${student.name} attended today's session (${groupName}) successfully at ${timeStr}. We wish them continued success.\nMotawea Math Academy 🌹`;
     } else if (type === 'absence') {
       text = this.i18n.currentLang === 'ar'
-        ? `عزيزي ولي أمر الطالب، نود إحاطتكم بغياب ${student.name} عن حصة الرياضيات اليوم.`
-        : `Dear Parent, your child ${student.name} was absent from today's Mathematics session.`;
+        ? `السلام عليكم ورحمة الله وبركاته، نود إحاطتكم علماً بغياب الطالب/ ${student.name} عن حصة (${groupName}) المقررة اليوم. يرجى المتابعة والحرص على تعويض الدرس.\nمع تحيات أكاديمية مستر محمد مطاوع للرياضيات 🌹`
+        : `Dear Parent, we regret to inform you that student ${student.name} was absent from today's session (${groupName}). Please follow up to ensure they catch up.\nBest regards, Motawea Math Academy 🌹`;
     } else if (type === 'grades') {
       text = this.i18n.currentLang === 'ar'
-        ? `عزيزي ولي أمر الطالب، حصل ${student.name} على درجة ${variables.score}/${variables.total} في اختبار: ${variables.title}.`
-        : `Dear Parent, your child ${student.name} obtained ${variables.score}/${variables.total} in ${variables.title}.`;
+        ? `السلام عليكم ورحمة الله وبركاته، نود مشاركتكم نتيجة اختبار الطالب/ ${student.name} في (${variables.title}) لمادة الرياضيات بمجموعة (${groupName}). حصل الطالب على درجة: ${variables.score} من ${variables.total}. يتمنى له مستر محمد دوام التميز والتفوق 🌟`
+        : `Dear Parent, we are pleased to share student ${student.name}'s result in (${variables.title}) for Math class (${groupName}). Score: ${variables.score}/${variables.total}. We wish them continuous excellence 🌟`;
     } else if (type === 'payment') {
       text = this.i18n.currentLang === 'ar'
-        ? `عزيزي ولي أمر الطالب، تم استلام مبلغ ${variables.amount} ج.م رسوم اشتراك الرياضيات للطالب ${student.name}. شكراً لكم.`
-        : `Dear Parent, payment of ${variables.amount} EGP for student ${student.name} received successfully. Thank you.`;
+        ? `السلام عليكم ورحمة الله وبركاته، تم بحمد الله استلاف مبلغ ${variables.amount} ج.م قيمة اشتراك الرياضيات للطالب/ ${student.name} بمجموعة (${groupName}). نشكركم لتعاونكم وثقتكم بنا.\nأكاديمية مستر محمد مطاوع للرياضيات 💳`
+        : `Dear Parent, payment of ${variables.amount} EGP for student ${student.name} in group (${groupName}) received successfully. Thank you for your trust.\nMotawea Math Academy 💳`;
     }
 
     // Add log entry
@@ -423,59 +484,54 @@ class ERPApp {
     this.showToast(toastMsg, 'success');
   }
 
-  // Authenticate Username/Password
-  handleLogin(role, username, password) {
-    // 1. Administrator auth - validate against DB
-    if (role === 'admin') {
-      const adminRecord = this.db.data.admins && this.db.data.admins.find(a =>
-        a.username === username && a.password === password
-      );
-
-      if (adminRecord) {
-        if (!adminRecord.active) {
-          this.showToast('الحساب معطل حالياً / Account deactivated', 'error');
-          return;
-        }
-        this.currentUser = { username: adminRecord.username, role: 'admin', adminId: adminRecord.id };
-      } else {
-        this.showToast(this.i18n.translate('loginError'), 'error');
+  // Authenticate Username/Password with automatic role detection
+  handleLogin(ignoredRole, username, password) {
+    // 1. Scan admins
+    const admin = this.db.data.admins && this.db.data.admins.find(a => 
+      a.username === username && a.password === password
+    );
+    
+    if (admin) {
+      if (!admin.active) {
+        this.showToast('الحساب معطل حالياً / Account deactivated', 'error');
         return;
       }
+      this.currentUser = { username: admin.username, role: 'admin', adminId: admin.id };
     }
-    // 2. Teacher auth
-    else if (role === 'teacher') {
+    // 2. Scan teachers
+    else {
       const teacher = this.db.data.teachers.find(t => 
-        (t.username === username || t.id === username) && 
-        (t.password === password || password === '123')
+        (t.username === username || t.id === username) && t.password === password
       );
-
+      
       if (teacher) {
         if (!teacher.active) {
           this.showToast('الحساب معطل حالياً / Account deactivated', 'error');
           return;
         }
         this.currentUser = { username: teacher.id, role: 'teacher' };
-      } else {
-        this.showToast(this.i18n.translate('loginError'), 'error');
-        return;
       }
-    }
-    // 3. Parent auth
-    else if (role === 'parent') {
-      const parent = this.db.data.parents.find(p => 
-        (p.username === username || p.id === username) && 
-        (p.password === password || password === '123')
-      );
-
-      if (parent) {
-        if (!parent.active) {
-          this.showToast('الحساب معطل حالياً / Account deactivated', 'error');
+      // 3. Scan parents
+      else {
+        const parent = this.db.data.parents.find(p => 
+          (p.username === username || p.id === username) && p.password === password
+        );
+        
+        if (parent) {
+          if (parent.pendingApproval) {
+            this.showToast('الحساب بانتظار تأكيد الإدارة وتفعيل الحساب', 'error');
+            return;
+          }
+          if (!parent.active) {
+            this.showToast('الحساب معطل حالياً / Account deactivated', 'error');
+            return;
+          }
+          const sIds = parent.studentIds || (parent.studentId ? [parent.studentId] : []);
+          this.currentUser = { username: parent.id, role: 'parent', studentId: sIds[0] };
+        } else {
+          this.showToast('اسم المستخدم أو كلمة المرور غير صحيحة', 'error');
           return;
         }
-        this.currentUser = { username: parent.id, role: 'parent', studentId: parent.studentId };
-      } else {
-        this.showToast(this.i18n.translate('loginError'), 'error');
-        return;
       }
     }
 
@@ -500,6 +556,74 @@ class ERPApp {
       this.switchView('dashboard');
       document.querySelectorAll('.sidebar-menu .menu-item').forEach(mi => mi.classList.remove('active'));
       document.querySelector('.sidebar-menu [data-view="dashboard"]').classList.add('active');
+      
+      // Auto trigger payment overdue checks when admin logs in
+      if (this.currentUser.role === 'admin') {
+        this.checkAndSendOverdueReminders();
+      }
+    }
+  }
+
+  // 10 Days monthly fee overdue WhatsApp notification checks
+  checkAndSendOverdueReminders() {
+    const today = new Date();
+    const day = today.getDate();
+    // Only check if it's the 11th of the month or later (meaning 10 days of the month have passed)
+    if (day < 11) return;
+
+    const currentMonthStr = today.toISOString().substring(0, 7); // YYYY-MM
+    const currentMonthName = today.toLocaleString('ar-EG', { month: 'long' });
+
+    let reminderCount = 0;
+
+    this.db.data.students.forEach(student => {
+      // Find if student has paid for this month
+      const transactions = this.db.data.transactions || [];
+      const hasPaid = transactions.some(tx => 
+        tx.studentId === student.id && 
+        tx.type === 'income' && 
+        tx.category === 'monthly-fees' && 
+        tx.date.substring(0, 7) === currentMonthStr
+      );
+
+      if (!hasPaid) {
+        // Check if we already sent an overdue reminder in the last 15 days to avoid spam
+        const logs = this.db.data.whatsappLogs || [];
+        const recentReminder = logs.find(log => 
+          log.studentId === student.id && 
+          log.type === 'payment-overdue' &&
+          (Date.now() - new Date(log.date).getTime()) < 15 * 24 * 60 * 60 * 1000
+        );
+
+        if (!recentReminder) {
+          const groupObj = this.db.data.groups.find(g => g.id === student.groupId);
+          const groupName = groupObj ? (this.i18n.currentLang === 'ar' ? groupObj.nameAr : groupObj.nameEn) : 'Unassigned';
+          
+          let phone = student.fatherPhone || student.motherPhone || student.studentPhone;
+          if (phone) {
+            const msg = `السلام عليكم ورحمة الله وبركاته، نود تذكيركم بتأخر سداد اشتراك شهر ${currentMonthName} للطالب/ ${student.name} بمجموعة (${groupName}).\n\nيرجى سرعة السداد خلال أيام لتفادي تعليق حساب الطالب بالمنصة والحضور. شاكرين حسن تعاونكم معنا.\nأكاديمية مستر محمد مطاوع 🔔`;
+            
+            const newLog = {
+              id: 'MSG' + Date.now() + Math.random().toString().substring(2, 6),
+              studentId: student.id,
+              recipient: phone,
+              type: 'payment-overdue',
+              message: msg,
+              date: `${today.toLocaleDateString()} ${today.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+              status: 'sent'
+            };
+            
+            this.db.data.whatsappLogs.unshift(newLog);
+            reminderCount++;
+          }
+        }
+      }
+    });
+
+    if (reminderCount > 0) {
+      this.db.save();
+      this.showToast(`🔔 تم إرسال عدد ${reminderCount} رسائل تذكير بالاشتراكات المتأخرة عبر الواتساب تلقائياً.`, 'warning');
+      this.renderWhatsAppLogs();
     }
   }
 
@@ -509,7 +633,7 @@ class ERPApp {
     const roleSpan = document.getElementById('user-badge-role');
 
     if (this.currentUser.role === 'admin') {
-      avatar.src = './teacher_photo.jpg'; // Mr. Mohamed Motawea photo
+      avatar.src = 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150'; // Mr. Mohamed Motawea photo
       name.textContent = 'أ. محمد مطاوع';
       roleSpan.textContent = this.i18n.translate('loginRoleAdmin');
       roleSpan.setAttribute('data-i18n', 'loginRoleAdmin');
@@ -542,7 +666,7 @@ class ERPApp {
           item.style.display = 'block';
         }
       } else if (this.currentUser.role === 'parent') {
-        if (item.classList.contains('role-parent') || item.getAttribute('data-view') === 'settings') {
+        if (item.classList.contains('role-parent')) {
           item.style.display = 'block';
         }
       }
@@ -591,10 +715,24 @@ class ERPApp {
       this.renderDashboardCharts();
     } else if (this.activeView === 'students') {
       this.populateFilterDropdowns();
-      this.renderStudentsList();
+      this.resetEmbeddedStudentForm();
+      // Reset level buttons to register tab
+      const levelTabs = document.querySelectorAll('.level-btn-tab');
+      levelTabs.forEach(b => {
+        b.classList.remove('btn-primary', 'active');
+        b.classList.add('btn-secondary');
+      });
+      const regTab = document.querySelector('.level-btn-tab[data-level="register"]');
+      if (regTab) {
+        regTab.classList.remove('btn-secondary');
+        regTab.classList.add('btn-primary', 'active');
+      }
+      document.getElementById('student-registration-form-card').style.display = 'block';
+      document.getElementById('students-list-view-card').style.display = 'none';
     } else if (this.activeView === 'teachers-mgmt') {
       this.renderTeachersMgmtList();
     } else if (this.activeView === 'parents-mgmt') {
+      this.renderPendingParentRequests();
       this.renderParentsMgmtList();
     } else if (this.activeView === 'admins-mgmt') {
       this.renderAdminsMgmtList();
@@ -690,13 +828,13 @@ class ERPApp {
     const tbody = document.getElementById('students-table-body');
     tbody.innerHTML = '';
 
-    const levelFilter = document.getElementById('filter-student-level').value;
+    const levelFilter = this.activeStudentFilterLevel;
     const groupFilter = document.getElementById('filter-student-group').value;
     const searchVal = document.getElementById('global-search').value.toLowerCase().trim();
 
     let filtered = this.db.data.students;
 
-    if (levelFilter) {
+    if (levelFilter && levelFilter !== 'register') {
       filtered = filtered.filter(s => s.academicLevel === levelFilter);
     }
     if (groupFilter) {
@@ -743,7 +881,7 @@ class ERPApp {
               <button class="btn btn-secondary" style="padding:6px; border-radius:6px;" onclick="window.appInstance.printStudentCard('${student.id}')" title="Print card">
                 <i data-lucide="printer" style="width:16px;height:16px;"></i>
               </button>
-              <button class="btn btn-secondary" style="padding:6px; border-radius:6px;" onclick="window.appInstance.openStudentModal('${student.id}')" title="Edit">
+              <button class="btn btn-secondary" style="padding:6px; border-radius:6px;" onclick="window.appInstance.editStudentInline('${student.id}')" title="Edit">
                 <i data-lucide="edit-3" style="width:16px;height:16px;"></i>
               </button>
               <button class="btn btn-secondary admin-only" style="padding:6px; border-radius:6px; color:var(--danger);" onclick="window.appInstance.deleteStudent('${student.id}')" title="Delete">
@@ -768,84 +906,104 @@ class ERPApp {
     this.renderStudentsList();
   }
 
-  openStudentModal(studentId = null) {
-    const modal = document.getElementById('modal-student');
-    const form = document.getElementById('student-form');
-    const titleEl = document.getElementById('student-modal-title');
-    const actionEl = document.getElementById('student-form-action');
-    const idEl = document.getElementById('student-form-id');
-
+  resetEmbeddedStudentForm() {
+    const form = document.getElementById('embedded-student-form');
+    if (!form) return;
     form.reset();
+    document.getElementById('est-form-action').value = 'add';
+    document.getElementById('est-form-id').value = '';
+    document.getElementById('student-form-heading').textContent = this.i18n.currentLang === 'ar' ? 'تسجيل ملف طالب جديد' : 'Register New Student Profile';
+    document.getElementById('btn-cancel-est').style.display = 'none';
+    
+    // Generate default values
+    document.getElementById('est-barcode').value = '9780201' + Math.floor(Math.random() * 1000000);
+    document.getElementById('est-sessions').value = 8;
+    document.getElementById('est-fee').value = 350;
+    
+    const lvlVal = document.getElementById('est-level').value;
+    if (lvlVal) this.populateStudentGroupOptions(lvlVal);
+  }
 
-    if (studentId) {
-      const s = this.db.data.students.find(x => x.id === studentId);
-      if (!s) return;
+  renderStudentsListForLevel(level) {
+    this.activeStudentFilterLevel = level;
+    this.renderStudentsList();
+  }
 
-      titleEl.textContent = this.i18n.currentLang === 'ar' ? 'تعديل ملف الطالب' : 'Edit Student Profile';
-      actionEl.value = 'edit';
-      idEl.value = s.id;
+  editStudentInline(studentId) {
+    const s = this.db.data.students.find(x => x.id === studentId);
+    if (!s) return;
 
-      document.getElementById('st-name').value = s.name;
-      document.getElementById('st-dob').value = s.dob;
-      document.getElementById('st-gender').value = s.gender;
-      document.getElementById('st-school').value = s.school;
-      document.getElementById('st-level').value = s.academicLevel;
-      
-      this.populateStudentGroupOptions(s.academicLevel);
-      document.getElementById('st-group').value = s.groupId;
-      
-      document.getElementById('st-sessions').value = s.sessionCount;
-      document.getElementById('st-subtype').value = s.subscriptionType;
-      document.getElementById('st-fee').value = s.monthlyFee;
-      document.getElementById('st-barcode').value = s.barcode;
-      document.getElementById('st-phone').value = s.studentPhone || '';
-      document.getElementById('st-father-phone').value = s.fatherPhone || '';
-      document.getElementById('st-mother-phone').value = s.motherPhone || '';
-      document.getElementById('st-address').value = s.address || '';
-      document.getElementById('st-awards').value = s.awards ? s.awards.join(', ') : '';
-      document.getElementById('st-achievements').value = s.achievements ? s.achievements.join(', ') : '';
-      document.getElementById('st-notes').value = s.notes || '';
-    } else {
-      titleEl.textContent = this.i18n.currentLang === 'ar' ? 'إضافة طالب جديد' : 'Add Student Profile';
-      actionEl.value = 'add';
-      idEl.value = '';
-      
-      document.getElementById('st-barcode').value = '9780201' + Math.floor(Math.random() * 1000000);
-      document.getElementById('st-sessions').value = 8;
-      document.getElementById('st-fee').value = 350;
-      
-      this.populateStudentGroupOptions(document.getElementById('st-level').value);
+    // Switch to register tab
+    const levelTabs = document.querySelectorAll('.level-btn-tab');
+    levelTabs.forEach(b => {
+      b.classList.remove('btn-primary', 'active');
+      b.classList.add('btn-secondary');
+    });
+    const regTab = document.querySelector('.level-btn-tab[data-level="register"]');
+    if (regTab) {
+      regTab.classList.remove('btn-secondary');
+      regTab.classList.add('btn-primary', 'active');
     }
 
-    modal.style.display = 'flex';
+    document.getElementById('student-registration-form-card').style.display = 'block';
+    document.getElementById('students-list-view-card').style.display = 'none';
+
+    document.getElementById('student-form-heading').textContent = this.i18n.currentLang === 'ar' ? `تعديل ملف الطالب: ${s.name}` : `Edit Student Profile: ${s.name}`;
+    document.getElementById('est-form-action').value = 'edit';
+    document.getElementById('est-form-id').value = s.id;
+
+    document.getElementById('est-name').value = s.name;
+    document.getElementById('est-avatar').value = s.avatar || '';
+    document.getElementById('est-dob').value = s.dob;
+    document.getElementById('est-gender').value = s.gender;
+    document.getElementById('est-school').value = s.school;
+    document.getElementById('est-level').value = s.academicLevel;
+    
+    this.populateStudentGroupOptions(s.academicLevel);
+    document.getElementById('est-group').value = s.groupId;
+    
+    document.getElementById('est-sessions').value = s.sessionCount;
+    document.getElementById('est-subtype').value = s.subscriptionType;
+    document.getElementById('est-fee').value = s.monthlyFee;
+    document.getElementById('est-barcode').value = s.barcode;
+    document.getElementById('est-phone').value = s.studentPhone || '';
+    document.getElementById('est-father-phone').value = s.fatherPhone || '';
+    document.getElementById('est-mother-phone').value = s.motherPhone || '';
+    document.getElementById('est-address').value = s.address || '';
+    document.getElementById('est-awards').value = s.awards ? s.awards.join(', ') : '';
+    document.getElementById('est-achievements').value = s.achievements ? s.achievements.join(', ') : '';
+    document.getElementById('est-notes').value = s.notes || '';
+
+    document.getElementById('btn-cancel-est').style.display = 'inline-flex';
+    
     lucide.createIcons();
   }
 
-  saveStudentForm() {
-    const action = document.getElementById('student-form-action').value;
-    const id = document.getElementById('student-form-id').value;
+  saveEmbeddedStudentForm() {
+    const action = document.getElementById('est-form-action').value;
+    const id = document.getElementById('est-form-id').value;
 
     const studentObj = {
       id: action === 'add' ? 'ST' + Date.now().toString().substring(6) : id,
-      name: document.getElementById('st-name').value,
-      dob: document.getElementById('st-dob').value,
-      gender: document.getElementById('st-gender').value,
-      school: document.getElementById('st-school').value,
-      academicLevel: document.getElementById('st-level').value,
-      subject: document.getElementById('st-level').value.includes('إعدادي') || document.getElementById('st-level').value.includes('الثانوي') ? 'Mathematics' : 'Math',
-      groupId: document.getElementById('st-group').value,
-      sessionCount: parseInt(document.getElementById('st-sessions').value),
-      subscriptionType: document.getElementById('st-subtype').value,
-      monthlyFee: parseFloat(document.getElementById('st-fee').value),
-      barcode: document.getElementById('st-barcode').value,
-      studentPhone: document.getElementById('st-phone').value,
-      fatherPhone: document.getElementById('st-father-phone').value,
-      motherPhone: document.getElementById('st-mother-phone').value,
-      address: document.getElementById('st-address').value,
-      notes: document.getElementById('st-notes').value,
-      awards: document.getElementById('st-awards').value ? document.getElementById('st-awards').value.split(',').map(x => x.trim()) : [],
-      achievements: document.getElementById('st-achievements').value ? document.getElementById('st-achievements').value.split(',').map(x => x.trim()) : [],
-      avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150',
+      name: document.getElementById('est-name').value,
+      dob: document.getElementById('est-dob').value,
+      gender: document.getElementById('est-gender').value,
+      school: document.getElementById('est-school').value,
+      academicLevel: document.getElementById('est-level').value,
+      subject: document.getElementById('est-level').value.includes('إعدادي') || document.getElementById('est-level').value.includes('الثانوي') ? 'Mathematics' : 'Math',
+      groupId: document.getElementById('est-group').value,
+      sessionCount: parseInt(document.getElementById('est-sessions').value),
+      subscriptionType: document.getElementById('est-subtype').value,
+      monthlyFee: parseFloat(document.getElementById('est-fee').value),
+      barcode: document.getElementById('est-barcode').value,
+      studentPhone: document.getElementById('est-phone').value,
+      fatherPhone: document.getElementById('est-father-phone').value,
+      motherPhone: document.getElementById('est-mother-phone').value,
+      address: document.getElementById('est-address').value,
+      notes: document.getElementById('est-notes').value,
+      awards: document.getElementById('est-awards').value ? document.getElementById('est-awards').value.split(',').map(x => x.trim()) : [],
+      achievements: document.getElementById('est-achievements').value ? document.getElementById('est-achievements').value.split(',').map(x => x.trim()) : [],
+      avatar: document.getElementById('est-avatar').value || 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150',
       registrationDate: new Date().toISOString().substring(0, 10)
     };
 
@@ -856,15 +1014,33 @@ class ERPApp {
       const idx = this.db.data.students.findIndex(x => x.id === id);
       if (idx !== -1) {
         studentObj.registrationDate = this.db.data.students[idx].registrationDate;
-        studentObj.avatar = this.db.data.students[idx].avatar;
+        if (!document.getElementById('est-avatar').value) {
+          studentObj.avatar = this.db.data.students[idx].avatar;
+        }
         this.db.data.students[idx] = studentObj;
         this.showToast('Student updated / تم تعديل البيانات بنجاح', 'success');
       }
     }
 
     this.db.save();
-    document.getElementById('modal-student').style.display = 'none';
-    this.renderStudentsList();
+    
+    // Switch to student's level list tab
+    const lvl = studentObj.academicLevel;
+    const levelTabs = document.querySelectorAll('.level-btn-tab');
+    levelTabs.forEach(b => {
+      b.classList.remove('btn-primary', 'active');
+      b.classList.add('btn-secondary');
+    });
+    const levelTab = document.querySelector(`.level-btn-tab[data-level="${lvl}"]`);
+    if (levelTab) {
+      levelTab.classList.remove('btn-secondary');
+      levelTab.classList.add('btn-primary', 'active');
+    }
+
+    document.getElementById('student-registration-form-card').style.display = 'none';
+    document.getElementById('students-list-view-card').style.display = 'block';
+    
+    this.renderStudentsListForLevel(lvl);
   }
 
   printStudentCard(studentId) {
@@ -950,7 +1126,7 @@ class ERPApp {
         <tr class="fade-in">
           <td>
             <div style="display:flex; align-items:center; gap:8px;">
-              <img src="${t.avatar || './teacher_photo.jpg'}" style="width:32px; height:32px; border-radius:50%; object-fit:cover;">
+              <img src="${t.avatar || 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150'}" style="width:32px; height:32px; border-radius:50%; object-fit:cover;">
               <strong>${name}</strong>
             </div>
           </td>
@@ -1022,7 +1198,7 @@ class ERPApp {
       subjectAr: document.getElementById('t-subject').value,
       phone: document.getElementById('t-phone').value,
       email: document.getElementById('t-email').value,
-      avatar: './teacher_photo.jpg',
+      avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150',
       introEn: document.getElementById('t-intro').value,
       introAr: document.getElementById('t-intro').value,
       active: document.getElementById('t-status').value === 'true',
@@ -1062,10 +1238,12 @@ class ERPApp {
   // ==================== PARENT ACCOUNT MANAGEMENT (CRUD) ====================
   renderParentsMgmtList() {
     const tbody = document.getElementById('parents-mgmt-table-body');
+    if (!tbody) return;
     tbody.innerHTML = '';
     
     const searchVal = document.getElementById('global-search').value.toLowerCase().trim();
-    let parents = this.db.data.parents;
+    // Only show parents who are active or approved, not pending approval (which is shown in the requests table)
+    let parents = this.db.data.parents.filter(p => !p.pendingApproval);
 
     if (searchVal) {
       parents = parents.filter(p => 
@@ -1076,8 +1254,12 @@ class ERPApp {
     }
 
     parents.forEach(p => {
-      const student = this.db.data.students.find(s => s.id === p.studentId);
-      const studentName = student ? student.name : 'Unknown';
+      const sIds = p.studentIds || (p.studentId ? [p.studentId] : []);
+      const studentNamesList = sIds.map(id => {
+        const student = this.db.data.students.find(s => s.id === id);
+        return student ? `${student.name} (${id})` : id;
+      }).join(', ');
+
       const statusLabel = p.active 
         ? `<span class="badge badge-present">${this.i18n.translate('active')}</span>`
         : `<span class="badge badge-absent">${this.i18n.translate('inactive')}</span>`;
@@ -1087,7 +1269,7 @@ class ERPApp {
           <td><strong>${p.name}</strong></td>
           <td><code>${p.username}</code></td>
           <td><code>${p.password}</code></td>
-          <td><span class="badge" style="background-color:var(--warning-light); color:var(--warning);">${studentName} (${p.studentId})</span></td>
+          <td><span class="badge" style="background-color:var(--warning-light); color:var(--warning); text-align:right; white-space: normal; display:inline-block; max-width: 250px;">${studentNamesList}</span></td>
           <td>${p.phone}</td>
           <td>${statusLabel}</td>
           <td>
@@ -1101,6 +1283,105 @@ class ERPApp {
     });
   }
 
+  renderPendingParentRequests() {
+    const card = document.getElementById('pending-parents-card');
+    const tbody = document.getElementById('pending-parents-table-body');
+    if (!card || !tbody) return;
+
+    const pending = this.db.data.parents.filter(p => p.pendingApproval === true);
+    
+    if (pending.length === 0) {
+      card.style.display = 'none';
+      tbody.innerHTML = '';
+      return;
+    }
+
+    card.style.display = 'block';
+    tbody.innerHTML = '';
+
+    pending.forEach(p => {
+      // Find linked students names
+      const sIds = p.studentIds || [];
+      const studentDetails = sIds.map(id => {
+        const s = this.db.data.students.find(x => x.id === id);
+        return s ? `${s.name} (<code>${id}</code>)` : `Student ID: ${id}`;
+      }).join(', ');
+
+      tbody.innerHTML += `
+        <tr class="fade-in">
+          <td><strong>${p.name}</strong></td>
+          <td><code>${p.phone}</code></td>
+          <td>${studentDetails}</td>
+          <td>
+            <div class="card-actions-wrapper" style="justify-content: flex-start; gap: 8px;">
+              <button class="btn btn-success" style="padding: 4px 8px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 4px;" onclick="window.appInstance.approveParentRequest('${p.id}')">
+                <i data-lucide="check" style="width: 14px; height: 14px;"></i> تأكيد وتفعيل
+              </button>
+              <button class="btn btn-danger" style="padding: 4px 8px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 4px;" onclick="window.appInstance.rejectParentRequest('${p.id}')">
+                <i data-lucide="x" style="width: 14px; height: 14px;"></i> رفض الطلب
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+
+    lucide.createIcons();
+  }
+
+  approveParentRequest(parentId) {
+    const parent = this.db.data.parents.find(p => p.id === parentId);
+    if (!parent) return;
+
+    // Generate credentials
+    const username = 'p_' + parent.phone;
+    const password = Math.floor(100000 + Math.random() * 900000).toString(); // 6 digit password
+
+    parent.username = username;
+    parent.password = password;
+    parent.active = true;
+    parent.pendingApproval = false;
+
+    this.db.save();
+
+    // Get linked student names
+    const sIds = parent.studentIds || [];
+    const studentNames = sIds.map(id => {
+      const s = this.db.data.students.find(x => x.id === id);
+      return s ? s.name : id;
+    }).join(' و ');
+
+    // Send simulated WhatsApp notification
+    const waMessage = `أهلاً بك يا أ. ${parent.name} في أكاديمية مطاوع للرياضيات.\nتم تأكيد وتفعيل حساب ولي الأمر الخاص بك بنجاح لمتابعة الطالب/الطلاب: (${studentNames}).\n\nبيانات الدخول الخاصة بك هي:\nاسم المستخدم: ${username}\nكلمة المرور: ${password}\n\nيمكنك تسجيل الدخول الآن لمتابعة الغياب، حضور الحصص، النتائج والاشتراكات. بالتوفيق!`;
+
+    // Log message in DB
+    const newLog = {
+      id: 'MSG' + Date.now(),
+      studentId: sIds[0] || '',
+      recipient: parent.phone,
+      type: 'account-activation',
+      message: waMessage,
+      date: `${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+      status: 'sent'
+    };
+    this.db.data.whatsappLogs.unshift(newLog);
+    this.db.save();
+
+    // Trigger WhatsApp dispatch toast & alert
+    this.showToast(`📱 تم تفعيل الحساب وإرسال بيانات الدخول إلى ولي الأمر بالواتساب بنجاح.`, 'success');
+    alert(`🔑 تم التفعيل بنجاح!\nبيانات ولي الأمر:\nاسم المستخدم: ${username}\nكلمة المرور: ${password}\n(تم إرسالها للرقم ${parent.phone} عبر الواتساب)`);
+
+    this.refreshActivePageData();
+  }
+
+  rejectParentRequest(parentId) {
+    if (!confirm('هل أنت متأكد من رفض وحذف طلب تسجيل ولي الأمر هذا؟')) return;
+    this.db.data.parents = this.db.data.parents.filter(p => p.id !== parentId);
+    this.db.save();
+    this.showToast('تم رفض وحذف الطلب بنجاح', 'info');
+    this.refreshActivePageData();
+  }
+
   openParentModal(parentId = null) {
     const modal = document.getElementById('modal-parent');
     const form = document.getElementById('parent-form');
@@ -1110,12 +1391,19 @@ class ERPApp {
 
     form.reset();
 
-    // Populate students list dropdown for mapping
-    const studentSelect = document.getElementById('p-student');
-    studentSelect.innerHTML = '';
-    this.db.data.students.forEach(s => {
-      studentSelect.innerHTML += `<option value="${s.id}">${s.name} (${s.id})</option>`;
-    });
+    // Populate students list checkboxes
+    const checkboxesContainer = document.getElementById('p-students-checkboxes');
+    if (checkboxesContainer) {
+      checkboxesContainer.innerHTML = '';
+      this.db.data.students.forEach(s => {
+        checkboxesContainer.innerHTML += `
+          <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 13px; cursor: pointer;">
+            <input type="checkbox" class="parent-student-cb" value="${s.id}">
+            <span>${s.name} (${s.id} - ${s.academicLevel})</span>
+          </label>
+        `;
+      });
+    }
 
     if (parentId) {
       const p = this.db.data.parents.find(x => x.id === parentId);
@@ -1128,10 +1416,18 @@ class ERPApp {
       document.getElementById('p-name').value = p.name;
       document.getElementById('p-username').value = p.username;
       document.getElementById('p-password').value = p.password;
-      document.getElementById('p-student').value = p.studentId;
       document.getElementById('p-phone').value = p.phone;
       document.getElementById('p-email').value = p.email || '';
       document.getElementById('p-status').value = p.active.toString();
+
+      // Check linked students checkboxes
+      const activeSIds = p.studentIds || (p.studentId ? [p.studentId] : []);
+      const checkboxes = document.querySelectorAll('.parent-student-cb');
+      checkboxes.forEach(cb => {
+        if (activeSIds.includes(cb.value)) {
+          cb.checked = true;
+        }
+      });
     } else {
       titleEl.textContent = this.i18n.translate('addParent');
       actionEl.value = 'add';
@@ -1147,6 +1443,14 @@ class ERPApp {
     const action = document.getElementById('parent-form-action').value;
     const id = document.getElementById('parent-form-id').value;
 
+    const checkedCbs = document.querySelectorAll('.parent-student-cb:checked');
+    const selectedStudentIds = Array.from(checkedCbs).map(cb => cb.value);
+
+    if (selectedStudentIds.length === 0) {
+      this.showToast('يرجى تحديد طالب واحد على الأقل لربطه بولي الأمر', 'error');
+      return;
+    }
+
     const parentObj = {
       id: action === 'add' ? 'PR' + Date.now().toString().substring(8) : id,
       username: document.getElementById('p-username').value.trim(),
@@ -1154,7 +1458,7 @@ class ERPApp {
       name: document.getElementById('p-name').value,
       phone: document.getElementById('p-phone').value,
       email: document.getElementById('p-email').value,
-      studentId: document.getElementById('p-student').value,
+      studentIds: selectedStudentIds,
       active: document.getElementById('p-status').value === 'true'
     };
 
@@ -1193,26 +1497,21 @@ class ERPApp {
       const teacher = this.db.data.teachers.find(t => t.id === g.teacherId);
       const teacherName = teacher ? (this.i18n.currentLang === 'ar' ? teacher.nameAr : teacher.nameEn) : '-';
       
+      const levelsList = Array.isArray(g.level) ? g.level.join(', ') : g.level;
+
       tbody.innerHTML += `
         <tr class="fade-in">
           <td><strong>${groupName}</strong><br><small style="color:var(--text-muted);">${teacherName}</small></td>
-          <td><span class="badge" style="background-color:var(--primary-light); color:var(--primary);">${g.level}</span></td>
+          <td><span class="badge" style="background-color:var(--primary-light); color:var(--primary);">${levelsList}</span></td>
           <td>${g.subject}</td>
-          <td>${g.timeSlot || '-'}</td>
+          <td><code>${g.timeSlot}</code></td>
           <td><strong>${g.fee} ${this.i18n.translate('currency')}</strong></td>
           <td>${g.maxStudents}</td>
-          <td>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span>${enrolled} / ${g.maxStudents}</span>
-              <div style="flex:1; width:80px; height:6px; background-color:var(--soft-gray-300); border-radius:3px; overflow:hidden;">
-                <div style="width:${Math.min((enrolled / g.maxStudents) * 100, 100)}%; height:100%; background-color:var(--primary); border-radius:3px;"></div>
-              </div>
-            </div>
-          </td>
+          <td><span style="font-weight:700; color:${enrolled >= g.maxStudents ? 'var(--danger)' : 'var(--success)'};">${enrolled} / ${g.maxStudents}</span></td>
           <td class="admin-only">
             <div class="card-actions-wrapper">
-              <button class="btn btn-secondary" style="padding:4px 8px; font-size:11.5px;" onclick="window.appInstance.openGroupModal('${g.id}')">&#9998; تعديل</button>
-              <button class="btn btn-secondary" style="padding:4px 8px; font-size:11.5px; color:var(--danger);" onclick="window.appInstance.deleteGroup('${g.id}')">&#128465; حذف</button>
+              <button class="btn btn-secondary" style="padding:4px 8px; font-size:11.5px;" onclick="window.appInstance.openGroupModal('${g.id}')">تعديل</button>
+              <button class="btn btn-secondary" style="padding:4px 8px; font-size:11.5px; color:var(--danger);" onclick="window.appInstance.deleteGroup('${g.id}')">حذف</button>
             </div>
           </td>
         </tr>
@@ -1248,6 +1547,24 @@ class ERPApp {
       teacherSelect.innerHTML += `<option value="${t.id}">${name}</option>`;
     });
 
+    // Populate levels checkboxes
+    const levels = [
+      'KG1', 'KG2', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6',
+      'الأول إعدادي', 'الثاني إعدادي', 'الثالث إعدادي', 'الأول الثانوي', 'الثاني الثانوي', 'الثالث الثانوي'
+    ];
+    const checkboxesContainer = document.getElementById('grp-levels-checkboxes');
+    if (checkboxesContainer) {
+      checkboxesContainer.innerHTML = '';
+      levels.forEach(lvl => {
+        checkboxesContainer.innerHTML += `
+          <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 13px; cursor: pointer;">
+            <input type="checkbox" class="group-level-cb" value="${lvl}">
+            <span>${lvl}</span>
+          </label>
+        `;
+      });
+    }
+
     if (groupId) {
       const g = this.db.data.groups.find(x => x.id === groupId);
       if (!g) return;
@@ -1258,13 +1575,21 @@ class ERPApp {
 
       document.getElementById('grp-name-ar').value = g.nameAr;
       document.getElementById('grp-name-en').value = g.nameEn;
-      document.getElementById('grp-level').value = g.level;
       document.getElementById('grp-subject').value = g.subject;
       document.getElementById('grp-teacher').value = g.teacherId || (this.db.data.teachers[0] ? this.db.data.teachers[0].id : '');
       document.getElementById('grp-max').value = g.maxStudents;
       document.getElementById('grp-timeslot').value = g.timeSlot || '';
       document.getElementById('grp-fee').value = g.fee;
       document.getElementById('grp-sessions').value = g.sessionCount || 8;
+
+      // Check active levels checkboxes
+      const activeLevels = Array.isArray(g.level) ? g.level : [g.level];
+      const checkboxes = document.querySelectorAll('.group-level-cb');
+      checkboxes.forEach(cb => {
+        if (activeLevels.includes(cb.value)) {
+          cb.checked = true;
+        }
+      });
     } else {
       titleEl.textContent = this.i18n.translate('addGroup') || 'إضافة مجموعة جديدة';
       actionEl.value = 'add';
@@ -1272,7 +1597,7 @@ class ERPApp {
       document.getElementById('grp-max').value = 40;
       document.getElementById('grp-fee').value = 350;
       document.getElementById('grp-sessions').value = 8;
-      // Set first teacher as default
+      
       if (this.db.data.teachers.length > 0) {
         teacherSelect.value = this.db.data.teachers[0].id;
       }
@@ -1294,7 +1619,14 @@ class ERPApp {
       return;
     }
 
-    // Check for duplicate IDs for new groups
+    const checkedCbs = document.querySelectorAll('.group-level-cb:checked');
+    const selectedLevels = Array.from(checkedCbs).map(cb => cb.value);
+
+    if (selectedLevels.length === 0) {
+      this.showToast('يرجى اختيار مستوى أكاديمي واحد على الأقل للمجموعة', 'error');
+      return;
+    }
+
     const newId = action === 'add' 
       ? 'G-' + nameEn.substring(0, 3).toUpperCase().replace(/\s/g, '') + Date.now().toString().substring(10)
       : id;
@@ -1303,7 +1635,7 @@ class ERPApp {
       id: newId,
       nameAr: nameAr,
       nameEn: nameEn,
-      level: document.getElementById('grp-level').value,
+      level: selectedLevels,
       subject: document.getElementById('grp-subject').value,
       teacherId: document.getElementById('grp-teacher').value,
       maxStudents: parseInt(document.getElementById('grp-max').value) || 40,
@@ -1326,7 +1658,6 @@ class ERPApp {
     this.db.save();
     document.getElementById('modal-group').style.display = 'none';
     this.renderGroupsList();
-    // Also update student group selects
     this.initSelectOptions();
   }
 
@@ -1980,16 +2311,34 @@ class ERPApp {
   // ==================== PARENT PORTAL INTERFACES ====================
   initParentPortal() {
     const select = document.getElementById('parent-student-select');
+    if (!select) return;
     select.innerHTML = '';
 
-    const sId = this.currentUser.studentId;
-    const student = this.db.data.students.find(s => s.id === sId);
-    if (!student) return;
-
-    document.getElementById('parent-portal-greeting').innerHTML = `${this.i18n.translate('parentWelcome')} <strong style="color:var(--primary);">${student.name}</strong>`;
-    select.innerHTML = `<option value="${student.id}">${student.name}</option>`;
+    const parent = this.db.data.parents.find(p => p.id === this.currentUser.username) || this.db.data.parents[0];
+    const sIds = parent.studentIds || (parent.studentId ? [parent.studentId] : []);
     
-    this.renderParentStudentPanel(student.id);
+    if (sIds.length === 0) {
+      document.getElementById('parent-portal-greeting').innerHTML = `مرحباً بك ولي الأمر. لم يتم ربط طلاب بحسابك بعد.`;
+      return;
+    }
+
+    let firstStudentId = sIds[0];
+    let optionsHtml = '';
+    
+    sIds.forEach(sId => {
+      const student = this.db.data.students.find(s => s.id === sId);
+      if (student) {
+        optionsHtml += `<option value="${student.id}">${student.name}</option>`;
+      }
+    });
+    
+    select.innerHTML = optionsHtml;
+    
+    const firstStudent = this.db.data.students.find(s => s.id === firstStudentId);
+    if (firstStudent) {
+      document.getElementById('parent-portal-greeting').innerHTML = `${this.i18n.translate('parentWelcome')} <strong style="color:var(--primary);">${firstStudent.name}</strong>`;
+      this.renderParentStudentPanel(firstStudentId);
+    }
   }
 
   renderParentStudentPanel(studentId) {
